@@ -35,7 +35,13 @@ npm run build
 npm run preview
 ```
 
-`check` runs Astro diagnostics; `build` generates `dist/`. Preview serves the last build, so rebuild after edits. There is no `npm test` script or automated browser suite. Run relevant [manual checks](docs/product.md#acceptance-checklist) as well.
+`check` runs Astro diagnostics; `build` generates `dist/`. Preview serves the last build, so rebuild after edits. Run relevant [manual checks](docs/product.md#acceptance-checklist) as well.
+
+### Browser tests
+
+After `npm ci`, install the matching Chromium headless shell once (repeat after Playwright upgrades): `npx playwright install --only-shell chromium`. Run `npm run build` after source or content changes, then `npm test`. Playwright starts and stops its own local preview of `dist/` on port 4322. For a quick layout check use `npm test -- --project=mobile`; run both layouts before review.
+
+PRs run these tests automatically against the existing build, not on CMS pushes. One Chromium worker checks desktop and phone layouts, navigation, current CMS content, local links, browser errors and basic accessibility. Local PDFs are checked by status and file type, not read in full. Third-party services are not contacted. Confirm real registration, external recordings, visual quality and accessibility manually.
 
 ## Website changes (intended review process)
 
