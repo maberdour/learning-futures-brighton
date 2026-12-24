@@ -1,128 +1,57 @@
 # Learning Futures Brighton
 
-A static event website for the Learning Futures Brighton community, built with **Astro 5**, managed through **Pages CMS**, and hosted on **GitHub Pages**.
+A community event website for Brighton’s learning, technology and design communities. Astro builds a static site from files in GitHub. Pages CMS edits those files, Luma handles registration and GitHub Pages hosts the site.
 
-**Live website:** https://maberdour.github.io/learning-futures-brighton/  
-**Repository:** https://github.com/maberdour/learning-futures-brighton  
-**Content editor:** https://app.pagescms.org  
-**Event registration:** https://luma.com/futuresbri
+[Website](https://maberdour.github.io/learning-futures-brighton/) · [Repository](https://github.com/maberdour/learning-futures-brighton) · [Pages CMS](https://app.pagescms.org) · [Luma](https://luma.com/futuresbri) · [Actions](https://github.com/maberdour/learning-futures-brighton/actions)
 
-## Architecture
+- [Product and acceptance checklist](docs/product.md): visitor journeys and review criteria.
+- [Architecture](docs/architecture.md): technical decisions, content model and known limitations.
+- [Agent instructions](AGENTS.md): rules for AI-assisted changes.
 
-- **Astro 5** builds static HTML, CSS and JavaScript. No application server or website database is required.
-- **GitHub** is the source of truth for code, images and JSON event content.
-- **Pages CMS** is a hosted, Git-backed headless CMS. It edits files in GitHub rather than maintaining a separate content database.
-- **Luma** manages upcoming event details and registration; the homepage displays a Luma iframe.
-- **GitHub Actions** installs dependencies, checks the project, builds it and deploys approved production changes.
-- **GitHub Pages** serves the generated static website over HTTPS.
+## Organisers: publish content directly (existing)
 
-### Content flow
+Sign in to Pages CMS with GitHub, select `maberdour/learning-futures-brighton` and **`main`**. With the appropriate permissions, choose:
 
-```text
-Organiser -> Pages CMS -> main (JSON content commit)
-                                  |
-Developer -> development -> PR -> main
-                                  |
-                           GitHub Actions
-                       npm ci / check / build
-                                  |
-                             GitHub Pages
-                                  |
-                            Public website
+- **Next Event** — paste the Luma iframe embed code, or clear it to show “Next event coming soon”. Changes within the same Luma event can appear without a site rebuild.
+- **Events** — add past events with a date, title and three speakers. Add optional talk descriptions, slides, externally hosted recordings, host, sponsors and supporter. Use paths such as `/resources/Talk slides.pdf` for uploaded slides. Preserve existing filenames: they determine event links.
+- **Homepage Supporters** — add a name, logo and optional website link. These are separate from event partners.
 
-Luma -> embedded upcoming-event content in visitors' browsers
-```
+**Save starts publication without a pull request.** Check the Actions run and then the live page. A failed build does not publish the edit. If the editor is unavailable the existing site remains usable; authorised maintainers can still edit the files in GitHub. Keep an independent repository backup where practical.
 
-Past event data is read at build time. Updating JSON files requires a new successful deployment before visitors see the changes. The Luma iframe loads its event content from Luma in the visitor's browser, so changes made within the same Luma event can appear without rebuilding this site.
+## Local development and testing (available now)
 
-## Branches and publishing
+Use Node.js 22 to match GitHub Actions. From the repository root:
 
-| Branch | Purpose | Deployment |
-| --- | --- | --- |
-| `development` | Website code and design changes, testing and review | Runs checks and build; **does not publish** |
-| `main` | Production website and organiser-managed event content | Successful builds **publish to GitHub Pages** |
-
-### Organiser content updates
-
-1. Open https://app.pagescms.org and sign in with GitHub.
-2. Select `maberdour/learning-futures-brighton` and **the `main` branch**.
-3. Open **Events** to edit or create past events, or **Next Event** to update the Luma iframe embed code.
-4. Save. Pages CMS commits the content changes to `main`.
-5. GitHub Actions checks, builds and deploys the updated website automatically. Monitor the run in the [Actions tab](https://github.com/maberdour/learning-futures-brighton/actions).
-
-Organisers need the appropriate GitHub repository/Pages CMS permissions. Saving a change does not bypass build validation: if a build fails, the new content will not deploy.
-
-### Website development changes
-
-1. Work on `development`, not directly on `main`.
-2. **Synchronise `development` with the latest `main` first**, so recent CMS event edits are retained.
-3. Make and test changes on `development`; pushes trigger automated checks and a build, but not deployment.
-4. Open a pull request from `development` to `main`, review the changes and obtain approval.
-5. Merge the approved pull request. A successful `main` workflow publishes the changes.
-
-GitHub Pages provides one public site for this repository. The `development` branch does **not** have its own automatically deployed preview URL. Use local preview or build artifacts for review.
-
-## Content structure
-
-- `src/data/events/*.json`: past event records. Each event has three speaker objects (`speaker1`, `speaker2`, `speaker3`), with names and talk titles plus optional descriptions, slides and video URLs.
-- `src/data/next-event.json`: the `embedCode` field containing the Luma iframe HTML. This is the only field in the **Next Event** CMS editor.
-- `.pages.yml`: Pages CMS content schema and media configuration.
-- `src/pages/`: Astro pages and routes.
-- `src/components/`: reusable website components.
-- `src/layouts/` and `src/styles/`: shared layout and styling.
-- `public/images/`: original Brighton artwork, retained unchanged.
-- `public/resources/`: downloadable resources and CMS media uploads.
-
-For past events, add a slides URL to the relevant speaker's `slides` field and an externally hosted video URL to `videoUrl`. Blank optional fields are hidden. Avoid committing large video files to GitHub. The original Brighton artwork is deliberately outside the CMS media folder.
-
-## Local development
-
-Requires **Node.js 22 or newer**.
-
-```bash
+```sh
 npm ci
 npm run dev
 ```
 
-Open the local address printed by Astro. Before proposing a change, run:
+Open Astro’s printed address, including `/learning-futures-brighton/`. Stop with Ctrl+C. To check and preview the production output:
 
-```bash
+```sh
 npm run check
 npm run build
 npm run preview
 ```
 
-The static production output is generated in `dist/`. `npm ci` uses the committed lockfile.
+`check` runs Astro diagnostics; `build` generates `dist/`. Preview serves the last build, so rebuild after edits. There is no `npm test` script or automated browser suite. Run relevant [manual checks](docs/product.md#acceptance-checklist) as well.
 
-## Deployment configuration
+## Website changes (intended review process)
 
-The workflow is defined in `.github/workflows/build.yml`.
+1. Agree scope and acceptance criteria. Start a temporary `feature/<description>` branch from up-to-date `main`. Open a pull request (PR) **back to `main`**. No intermediate branch is needed.
+2. Review the diff, automated results and security implications. Provide the Product Owner with a preview of the exact PR revision and a short acceptance checklist. Record results and feedback in the PR.
+3. Check for new CMS edits before release. If the candidate changes, repeat checks and acceptance. **Wait for explicit Product Owner approval to merge and deploy that revision.** A successful merge build publishes automatically. Verify Actions and the live site afterwards.
 
-- On pushes to `development` or `main`, and on pull requests, it runs `npm ci`, `npm run check` and `npm run build`.
-- It uploads `dist/` as a downloadable workflow artifact.
-- Only a push to **`main`** uploads a GitHub Pages deployment artifact and runs `actions/deploy-pages`.
-- GitHub Pages uses the repository's `github-pages` deployment environment.
+These review steps are a human process, not a guarantee enforced by the workflow. They do not change direct organiser publishing.
 
-Astro is configured in `astro.config.mjs` with:
+### Preview a PR without publishing
 
-```js
-site: 'https://maberdour.github.io',
-base: '/learning-futures-brighton',
-```
+- **Local:** build the PR revision and run `npm run preview`. For a phone on the same trusted network, use `npm run preview -- --host` and open Astro’s network address with the site path. Stop the server afterwards. `localhost` only works on the serving device.
+- **PR build:** in Actions, open the matching PR run and download `learning-futures-static-site`. Extract its site files into an empty `learning-futures-brighton/` folder. Serve the parent folder using a local static web server and open `/learning-futures-brighton/`, not the HTML file directly. For a remote reviewer who needs a link, arrange an approved non-production preview. No hosted PR URL is generated today.
 
-These settings produce the current public URL: https://maberdour.github.io/learning-futures-brighton/
+## What GitHub Actions does today
 
-### Moving to a custom domain later
+[The workflow](.github/workflows/build.yml) runs `npm ci`, `npm run check` and `npm run build` on PRs, pushes to `main` or `development`, and manual runs. A feature push alone does not start a run. Successful builds upload `dist/` as the downloadable artifact. The existing `development` trigger remains but is not part of the intended branch process.
 
-Keep GitHub Pages as the host. When ready, configure the custom domain in GitHub Pages, update the domain's DNS records, and adjust Astro's `site` and `base` settings (and any affected asset links). Verify HTTPS and the resulting links before switching over.
-
-## Operations and resilience
-
-- GitHub retains source and content history; keep an independent backup of the repository where practical.
-- The public static site does not need Pages CMS to be available to serve existing content.
-- If Pages CMS is unavailable, content remains in GitHub and can be edited there.
-- Luma registration and embedded event content depend on Luma's availability.
-- Review failed GitHub Actions runs before assuming a saved CMS change is live.
-- Keep Astro and workflow dependencies updated through reviewed development changes.
-
-The original Brighton artwork must not be cropped, retouched or regenerated without explicit approval.
+Only non-PR runs on `main` publish to the `github-pages` environment, including **manual runs**. All runs share a cancellation group: check for active production work before starting another run. Review failed runs before retrying; rerunning production can republish the site.
