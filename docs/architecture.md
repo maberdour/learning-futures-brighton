@@ -25,6 +25,10 @@ CMS uploads go to `public/resources/`. Templates prefix local `/resources/` path
 
 The homepage extracts a quoted iframe source and accepts HTTPS `lu.ma` or `luma.com` URLs with at most one subdomain. It builds its own lazy-loaded iframe rather than rendering supplied HTML. The visitor’s browser contacts Luma for live details and registration. The fallback handles absent or rejected sources, not an outage after a valid URL loads.
 
+## Automated browser checks
+
+[Playwright](../playwright.config.js) is a development-only dependency. [The suite](../tests/site.spec.js) reads the same JSON as the build, uses Chromium at two viewport sizes and checks shared local links once on desktop. PRs reuse `dist/` and download only the headless Chromium variant, not a full browser matrix. No test runtime ships to visitors. See [local commands](../README.md#browser-tests).
+
 ## Known limitations — not fixes or agreed requirements
 
 - Events assume exactly three speaker objects. Dates control order, not eligibility for the archive.
@@ -35,4 +39,4 @@ The homepage extracts a quoted iframe source and accepts HTTPS `lu.ma` or `luma.
 
 ## Possible follow-up
 
-If recurring errors justify it, consider automated content and link checks or isolated production runs. These are proposals only; changes to automation require separate approval.
+If recurring errors justify it, consider JSON schema validation or isolated production runs. These are proposals only; changes to automation require separate approval.

@@ -30,6 +30,12 @@ jobs:
         with:
           name: learning-futures-static-site
           path: dist/
+      - name: Install Chromium headless shell
+        if: github.event_name == 'pull_request'
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Test the built site in Chromium
+        if: github.event_name == 'pull_request'
+        run: npm test
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:

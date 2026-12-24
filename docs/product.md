@@ -13,6 +13,10 @@ The site connects Brighton’s learning, technology and design communities. Visi
 
 Visitors should be able to register or find a resource on a phone as easily as on a desktop, without relying on hover. Organisers should be able to maintain routine content without developer help. These are inferred priorities, not findings from user research. Native apps, visitor accounts and a replacement registration system are outside the current scope.
 
+## Browser regression checks
+
+Before review, check the built site in desktop and phone-sized Chromium against the current CMS records. Navigation, the configured next-event state, archive order, talks, resource links and partner information should match the published content. Flag missing local destinations, browser errors, horizontal overflow and basic accessibility failures. Do not contact live registration or video services. These checks support, not replace, acceptance testing.
+
 ## Acceptance checklist
 
 Use relevant items for each [PR preview](../README.md#preview-a-pr-without-publishing). These are proposed manual checks, not evidence of tested behaviour. Record the revision, devices or browsers, results and any untested items in the PR so review can continue on another device.
