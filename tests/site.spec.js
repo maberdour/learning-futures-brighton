@@ -158,6 +158,16 @@ for (const event of events) {
   });
 }
 
+test('build path and indexing policy', async ({ request, baseURL }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Identical HTML at both sizes');
+  const preview = process.env.PR_PREVIEW === 'true';
+  expect(new URL(baseURL).pathname).toBe(preview ? '/learning-futures-brighton-preview/' : '/learning-futures-brighton/');
+  for (const path of ['./', 'past-events/', ...events.map(e => `past-events/${e.slug}/`)]) {
+    const html = await (await request.get(path)).text();
+    expect(html.includes('content="noindex, nofollow"'), path).toBe(preview);
+  }
+});
+
 test('archive redirect', async ({ page, baseURL }) => {
   await page.goto('past-events/');
   await expect(page).toHaveURL(`${baseURL}#past-events`);

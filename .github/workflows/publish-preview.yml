@@ -1,0 +1,70 @@
+name: Publish development preview
+on:
+  workflow_run:
+    workflows: [Build and deploy static site]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.path == '.github/workflows/build.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login == github.repository_owner
+    runs-on: ubuntu-latest
+    environment: preview
+    concurrency:
+      group: publish-development-preview
+      cancel-in-progress: false
+    env:
+      RUN: ${{ github.event.workflow_run.id }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      REVISION: ${{ github.event.workflow_run.head_sha }}
+      PREVIEW_URL: https://maberdour.github.io/learning-futures-brighton-preview/
+    steps:
+      # workflow_run uses the default branch. Never check out or execute PR code here.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Identify the open owner PR by branch and tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f base=main -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" > pulls.json
+          pr=$(jq -er 'map(select(.head.sha == env.REVISION and .head.repo.full_name == env.GITHUB_REPOSITORY and .user.login == env.GITHUB_REPOSITORY_OWNER)) | if length == 1 then .[0].number else error("No matching current PR") end' pulls.json)
+          echo "PR=$pr" >> "$GITHUB_ENV"
+      - name: Read the successful run's artifact as static files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?name=learning-futures-static-site" --jq 'if .total_count == 1 then .artifacts[0].id else error("Expected one site artifact") end')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > site.zip
+          python3 .github/prepare-preview.py
+          jq -n --argjson pr "$PR" --arg revision "$REVISION" --arg run "$RUN" '{pr: $pr, revision: $revision, run: $run}' > site/preview.json
+      - uses: actions/checkout@v4
+        with:
+          repository: maberdour/learning-futures-brighton-preview
+          ref: main
+          path: destination
+          token: ${{ secrets.PREVIEW_TOKEN }}
+      - name: Replace only the preview repository if the PR is still current
+
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rsync -r --delete --exclude=/.git/ site/ destination/
+          git -C destination add -Af .
+          git -C destination -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit --allow-empty -m "Preview PR $PR at $REVISION"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > current.json
+          if ! jq -e '.state == "open" and .base.ref == "main" and .head.repo.full_name == env.GITHUB_REPOSITORY and .user.login == env.GITHUB_REPOSITORY_OWNER and .head.sha == env.REVISION' current.json; then
+            echo 'Closed, untrusted or superseded PR; leaving preview unchanged.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git -C destination push origin HEAD:main
+          echo "[Preview]($PREVIEW_URL) for PR #$PR at $REVISION. Allow Pages to update; verify [revision](${PREVIEW_URL}preview.json) before acceptance." >> "$GITHUB_STEP_SUMMARY"

@@ -17,6 +17,10 @@ Visitors should be able to register or find a resource on a phone as easily as o
 
 Before review, check the built site in desktop and phone-sized Chromium against the current CMS records. Navigation, the configured next-event state, archive order, talks, resource links and partner information should match the published content. Flag missing local destinations, browser errors, horizontal overflow and basic accessibility failures. Do not contact live registration or video services. These checks support, not replace, acceptance testing.
 
+## Preview acceptance
+
+One public review URL should show the latest successful trusted PR into `main` after GitHub setup. Verify the PR number and revision in `preview.json` on desktop and mobile. A subsequent passing revision replaces the files; a failed build or closed PR leaves the last preview available. Check that preview HTML discourages indexing and production keeps its original paths and indexing. Publishing a preview is not approval to release.
+
 ## Acceptance checklist
 
 Use relevant items for each [PR preview](../README.md#preview-a-pr-without-publishing). These are proposed manual checks, not evidence of tested behaviour. Record the revision, devices or browsers, results and any untested items in the PR so review can continue on another device.
@@ -29,4 +33,4 @@ Use relevant items for each [PR preview](../README.md#preview-a-pr-without-publi
 
 ## Possible improvements — not commitments
 
-Consider flexible speaker counts only if event formats change. Consider a hosted review link if local and downloaded previews prove impractical. Agree the need and acceptance criteria before implementing either.
+Consider flexible speaker counts only if event formats change. Agree the need and acceptance criteria before implementing either.

@@ -38,5 +38,5 @@ These instructions apply throughout the repository. Read [operations](README.md)
 
 - Follow the [review and preview instructions](README.md#website-changes-intended-review-process). The existing `development` workflow trigger does not require an integration branch. Opening a PR starts automated checks; a feature push alone does not.
 - Organisers retain direct Pages CMS publishing to `main`. This does not authorise agents to push or save there. Never trigger or rerun production, including manual Actions runs on `main`, without explicit approval.
-- There is no automatic staging URL. Use the preview options above. All workflow runs share a cancellation group, so check for an active production run before triggering CI that could interrupt it.
+- After [preview setup](README.md#one-time-preview-setup), share the development URL and check `preview.json` against the PR head before acceptance. Keep preview credentials out of PR jobs. Until rollout, use the artifact and check for active production runs before triggering CI under the old shared cancellation group.
 - These instructions govern agent behaviour, not GitHub enforcement. Do not change branch protections, deployment settings or workflows to resolve these differences without separate authorisation.

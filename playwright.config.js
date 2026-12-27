@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
-const baseURL = 'http://127.0.0.1:4322/learning-futures-brighton/';
+import site from './astro.config.mjs';
+
+const baseURL = `http://127.0.0.1:4322${site.base}/`;
 
 export default defineConfig({
   testDir: './tests',
