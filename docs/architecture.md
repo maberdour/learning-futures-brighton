@@ -29,14 +29,22 @@ The homepage extracts a quoted iframe source and accepts HTTPS `lu.ma` or `luma.
 
 [Playwright](../playwright.config.js) is a development-only dependency. [The suite](../tests/site.spec.js) reads the same JSON as the build, uses Chromium at two viewport sizes and checks shared local links once on desktop. PRs reuse `dist/` and download only the headless Chromium variant, not a full browser matrix. No test runtime ships to visitors. See [local commands](../README.md#browser-tests).
 
+## Development preview (requires GitHub setup)
+
+PRs set `PR_PREVIEW=true` for the whole build and test job. Astro switches the base to `/learning-futures-brighton-preview` and marks HTML `noindex, nofollow`. Playwright uses that base. Local and production builds default to the original path and indexing. The production Pages job alone gets Pages write and identity permissions. Production runs queue separately from per-PR checks and serial preview pushes.
+
+After a successful owner PR run, [the publisher](../.github/workflows/publish-preview.yml) runs from `main`, checks the repository, PR and head revision and reads only that run’s artifact. It never executes PR code. [Archive validation](../.github/prepare-preview.py) rejects unsafe paths and missing indexing directives. The publisher adds `.nojekyll` and `preview.json`, replaces the preview repository contents and rechecks the revision before a non-forced push. GitHub Pages serves the files asynchronously. No second Astro build or application dependency is needed.
+
+The `preview` environment must be restricted to `main`. Its fine-grained token can write only to the preview repository. Both sites share a browser origin, so only trusted owner changes are eligible. HTML indexing controls are not privacy controls and do not cover PDFs. See [setup](../README.md#one-time-preview-setup).
+
 ## Known limitations — not fixes or agreed requirements
 
 - Events assume exactly three speaker objects. Dates control order, not eligibility for the archive.
 - `dateLabel` is editable but unused; `venue` exists only in the type. The original Luma link is rendered even when its optional URL is absent.
 - Base-path and resource handling are repeated across templates. The embed checks do not validate other CMS links.
 - Type declarations do not validate JSON at runtime. Current automated checks do not verify all resources, accessibility or browser journeys.
-- [Actions](../.github/workflows/build.yml) shares a cancellation group across review and production runs. A new run can interrupt publishing. No automatic hosted preview is configured.
+- The shared preview assumes one open owner feature at a time. It can lag while Pages updates. Recheck the revision and any intervening CMS edits before acceptance.
 
 ## Possible follow-up
 
-If recurring errors justify it, consider JSON schema validation or isolated production runs. These are proposals only; changes to automation require separate approval.
+If recurring errors justify it, consider JSON schema validation. This is a proposal only.
